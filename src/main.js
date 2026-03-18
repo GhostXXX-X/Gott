@@ -3,10 +3,42 @@
 // AI Video Agent powered by Decart + Supabase
 // ═══════════════════════════════════════════
 
-import { createDecartClient, models } from 'https://esm.sh/@decartai/sdk@latest';
-// ── SUPABASE CONFIG ──
-const SUPABASE_URL = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_URL) || import.meta.env.VITE_SUPABASE_URL || 'https://YOUR_PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_ANON_KEY) || import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_ANON_KEY';
+// ── GLOBAL EXPORTS (Moved to TOP for maximum resilience) ──
+// We assign these first so HTML events work even if logic is still loading
+window.openAuth = openAuth;
+window.closeAuth = closeAuth;
+window.guestMode = guestMode;
+window.authSwitch = authSwitch;
+window.doLogin = doLogin;
+window.doSignup = doSignup;
+window.doMagicLink = doMagicLink;
+window.doSignOut = doSignOut;
+window.openProfile = openProfile;
+window.closeProfile = closeProfile;
+window.openGallery = openGallery;
+window.closeGallery = closeGallery;
+window.delGalleryItem = delGalleryItem;
+window.openAvatarDrawer = openAvatarDrawer;
+window.closeAvatarDrawer = closeAvatarDrawer;
+window.openSettings = openSettings;
+window.closeSettings = closeSettings;
+window.openDl = openDl;
+window.closeDl = closeDl;
+window.toggleCam = toggleCam;
+window.toggleRec = toggleRec;
+window.doDownload = doDownload;
+window.saveToCloud = saveToCloud;
+window.toggleRatio = toggleRatio;
+window.setRatio = setRatio;
+window.setCap = setCap;
+window.setMaxDur = setMaxDur;
+window.setDl = setDl;
+window.setDlM = setDlM;
+window.applyUploadPrompt = applyUploadPrompt;
+window.dTab = dTab;
+window.camChange = camChange;
+window.handleFiles = handleFiles;
+window.sendPrompt = sendPrompt;
 
 import { 
   signIn, signUp, sendMagicLink, signOut, getUser,
@@ -108,10 +140,19 @@ const btnRec=$('btn-rec'), btnDl=$('btn-dl'), btnCam=$('btn-cam');
 const avaBadge=$('ava-on-video'), avaThumb=$('ava-thumb-el'), avaName=$('ava-name-el');
 
 /* ── INIT ────────────────────────────────── */
-buildGrids();
-scanCameras();
-setupDrag();
-initAuth();
+try {
+  console.log('🚀 Lucy Studio: Initializing components...');
+  buildGrids();
+  scanCameras();
+  setupDrag();
+  initAuth();
+} catch (err) {
+  console.error('❌ Lucy Studio Init Error:', err);
+  // Fail gracefully, maybe show a message to the user
+  setTimeout(() => {
+    if (typeof st === 'function') st('Error al iniciar: ' + err.message, 'err');
+  }, 1000);
+}
 
 $('prompt-input').addEventListener('keydown', e => {
   if(e.key === 'Enter') { e.preventDefault(); sendPrompt(); }
@@ -122,40 +163,8 @@ $('drawer-overlay2').addEventListener('click', closeSettings);
 $('auth-modal').addEventListener('click', e => { if(e.target===$('auth-modal')) closeAuth(); });
 $('gallery-modal').addEventListener('click', e => { if(e.target===$('gallery-modal')) closeGallery(); });
 
-// Attach to window for HTML onclick access
-window.openAuth = openAuth;
-window.closeAuth = closeAuth;
-window.guestMode = guestMode;
-window.authSwitch = authSwitch;
-window.doLogin = doLogin;
-window.doSignup = doSignup;
-window.doMagicLink = doMagicLink;
-window.doSignOut = doSignOut;
-window.openProfile = openProfile;
-window.closeProfile = closeProfile;
-window.openGallery = openGallery;
-window.closeGallery = closeGallery;
-window.delGalleryItem = delGalleryItem;
-window.openAvatarDrawer = openAvatarDrawer;
-window.closeAvatarDrawer = closeAvatarDrawer;
-window.openSettings = openSettings;
-window.closeSettings = closeSettings;
-window.openDl = openDl;
-window.closeDl = closeDl;
-window.toggleCam = toggleCam;
-window.toggleRec = toggleRec;
-window.doDownload = doDownload;
-window.saveToCloud = saveToCloud;
-window.toggleRatio = toggleRatio;
-window.setRatio = setRatio;
-window.setCap = setCap;
-window.setMaxDur = setMaxDur;
-window.setDl = setDl;
-window.setDlM = setDlM;
-window.applyUploadPrompt = applyUploadPrompt;
-window.dTab = dTab;
-window.camChange = camChange;
-window.handleFiles = handleFiles;
+
+// No needed to re-assign if they are already on window below
 
 /* ── AUTH INIT ───────────────────────────── */
 async function initAuth() {
@@ -212,23 +221,22 @@ async function loadUserStats() {
   }
 }
 
-/* ── AUTH MODAL CONTROLS ─────────────────── */
-window.openAuth = function() { $('auth-modal').classList.add('open'); };
-window.closeAuth = function() { $('auth-modal').classList.remove('open'); };
-window.guestMode = function() {
+function openAuth() { $('auth-modal').classList.add('open'); }
+function closeAuth() { $('auth-modal').classList.remove('open'); }
+function guestMode() {
   idle.style.display = 'none';
   st('Modo invitado — activa la cámara para comenzar', 'info');
   toast('Modo invitado activo');
-};
+}
 
-window.authSwitch = function(tab) {
+function authSwitch(tab) {
   document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('on'));
   document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('on'));
   $('tab-'+tab).classList.add('on');
   $('auth-'+tab).classList.add('on');
-};
+}
 
-window.doLogin = async function() {
+async function doLogin() {
   const email = $('login-email').value.trim();
   const pass  = $('login-pass').value;
   const errEl = $('auth-err');
@@ -242,9 +250,9 @@ window.doLogin = async function() {
     errEl.className = 'auth-msg err';
     errEl.textContent = e.message;
   }
-};
+}
 
-window.doSignup = async function() {
+async function doSignup() {
   const name  = $('su-name').value.trim();
   const email = $('su-email').value.trim();
   const pass  = $('su-pass').value;
@@ -260,9 +268,9 @@ window.doSignup = async function() {
     errEl.className = 'auth-msg err';
     errEl.textContent = e.message;
   }
-};
+}
 
-window.doMagicLink = async function() {
+async function doMagicLink() {
   const email = $('login-email').value.trim() || $('su-email').value.trim();
   if (!email) {
     toast('Ingresa tu email primero');
@@ -277,9 +285,9 @@ window.doMagicLink = async function() {
   } catch(e) {
     toast('Error: '+e.message);
   }
-};
+}
 
-window.doSignOut = async function() {
+async function doSignOut() {
   try {
     await signOut();
     closeProfile();
@@ -287,10 +295,10 @@ window.doSignOut = async function() {
   } catch(e) {
     toast('Error: '+e.message);
   }
-};
+}
 
 /* ── PROFILE DRAWER ──────────────────────── */
-window.openProfile = function() {
+function openProfile() {
   if (currentUser) {
     $('profile-overlay').classList.add('open');
     $('profile-drawer').classList.add('open');
@@ -298,14 +306,14 @@ window.openProfile = function() {
   } else {
     openAuth();
   }
-};
-window.closeProfile = function() {
+}
+function closeProfile() {
   $('profile-overlay').classList.remove('open');
   $('profile-drawer').classList.remove('open');
-};
+}
 
 /* ── GALLERY ─────────────────────────────── */
-window.openGallery = async function() {
+async function openGallery() {
   $('gallery-modal').classList.add('open');
   if (!currentUser) {
     $('gallery-empty').style.display = '';
@@ -344,11 +352,11 @@ window.openGallery = async function() {
   } catch(e) {
     $('gallery-grid').innerHTML = `<div style="color:var(--red);font-family:var(--ff-m);font-size:9px;padding:10px">Error: ${e.message}</div>`;
   }
-};
+}
 
-window.closeGallery = function() { $('gallery-modal').classList.remove('open'); };
+function closeGallery() { $('gallery-modal').classList.remove('open'); }
 
-window.delGalleryItem = async function(id, path, e) {
+async function delGalleryItem(id, path, e) {
   e.stopPropagation();
   if (!confirm('¿Eliminar esta grabación de la nube?')) return;
   try {
@@ -358,7 +366,7 @@ window.delGalleryItem = async function(id, path, e) {
   } catch(err) {
     toast('Error: '+err.message);
   }
-};
+}
 
 /* ── BUILD AVATAR GRIDS ──────────────────── */
 function buildGrids(){
@@ -433,7 +441,7 @@ function pushPrompt(p){
 }
 
 /* ── APPLY UPLOAD PROMPT ─────────────────── */
-window.applyUploadPrompt=function(){
+function applyUploadPrompt() {
   if(!selAvatar?.imgBase64){ st('Sube una imagen primero','err'); return; }
   const desc=$('up-desc').value.trim();
   const p=desc
@@ -447,13 +455,13 @@ window.applyUploadPrompt=function(){
   if(rtClient) pushPrompt(p);
   else st('Imagen guardada — activa la cámara para aplicar','info');
   closeAvatarDrawer();
-};
+}
 
 /* ── FILE UPLOAD ─────────────────────────── */
-window.handleFiles=function(e){
+function handleFiles(e) {
   Array.from(e.target.files).forEach(readFile);
   e.target.value='';
-};
+}
 function readFile(f){
   if(!f.type.startsWith('image/')) return;
   const r=new FileReader();
@@ -466,7 +474,7 @@ function readFile(f){
   };
   r.readAsDataURL(f);
 }
-$('file-input').addEventListener('change', window.handleFiles);
+$('file-input').addEventListener('change', handleFiles);
 
 function addPrev(id,name,b64){
   const d=document.createElement('div');
@@ -510,74 +518,74 @@ function setupDrag(){
 }
 
 /* ── TABS ────────────────────────────────── */
-window.dTab=function(tab,btn){
+function dTab(tab,btn) {
   document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('on'));
   document.querySelectorAll('.dpanel').forEach(p=>p.classList.remove('on'));
   btn.classList.add('on');
   $('dp-'+tab).classList.add('on');
-};
+}
 
 /* ── DRAWERS / MODALS ────────────────────── */
-window.openAvatarDrawer=function(){
+function openAvatarDrawer() {
   $('drawer-overlay').classList.add('open');
   $('drawer').classList.add('open');
-};
-window.closeAvatarDrawer=function(){
+}
+function closeAvatarDrawer() {
   $('drawer-overlay').classList.remove('open');
   $('drawer').classList.remove('open');
-};
-window.openSettings=function(){
+}
+function openSettings() {
   $('drawer-overlay2').style.display='block';
   $('settings-drawer').classList.add('open');
-};
-window.closeSettings=function(){
+}
+function closeSettings() {
   $('drawer-overlay2').style.display='none';
   $('settings-drawer').classList.remove('open');
-};
-window.openDl=()=>$('dl-modal').classList.add('open');
-window.closeDl=()=>$('dl-modal').classList.remove('open');
+}
+const openDl=()=>$('dl-modal').classList.add('open');
+const closeDl=()=>$('dl-modal').classList.remove('open');
 
 /* ── RATIO ───────────────────────────────── */
-window.setRatio=function(r,btn){
+function setRatio(r,btn) {
   currentRatio=r;
   document.querySelectorAll('.tog-btn').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
   $('stage').className=r==='169'?'r169':'r916';
-};
-window.toggleRatio=function(){
+}
+function toggleRatio() {
   const next=currentRatio==='169'?'916':'169';
   const btn=next==='169'?$('tbtn-169'):$('tbtn-916');
   setRatio(next,btn);
   $('btn-ratio').textContent=next==='169'?'⬜':'📱';
   toast('Ratio: '+(next==='169'?'16:9':'9:16'));
-};
+}
 
 /* ── CAPTURE QUALITY ─────────────────────── */
-window.setCap=function(p){
+function setCap(p) {
   document.querySelectorAll('#cqrow .qp').forEach(x=>x.classList.remove('on'));
   p.classList.add('on');capW=+p.dataset.w;capH=+p.dataset.h;
   if(camOn) st('Resolución cambiada — reinicia cámara para aplicar','info');
-};
+}
 
 /* ── MAX DURATION ────────────────────────── */
-window.setMaxDur=function(p){
+function setMaxDur(p) {
   document.querySelectorAll('#durrow .qp').forEach(x=>x.classList.remove('on'));
   p.classList.add('on'); MAX_SECS=+p.dataset.s;
   timerH.textContent=fmtTime(MAX_SECS);
-};
+}
 
 /* ── DOWNLOAD QUALITY ────────────────────── */
-window.setDl=function(p){
+function setDl(p) {
   document.querySelectorAll('#dlqrow .qp').forEach(x=>x.classList.remove('on'));
   p.classList.add('on');dlQ=p.dataset.lbl;
   syncDlModal();
-};
-window.setDlM=function(p){
+}
+function setDlM(p) {
   document.querySelectorAll('#mdlq .qp').forEach(x=>x.classList.remove('on'));
   p.classList.add('on');dlQ=p.dataset.lbl;
   document.querySelectorAll('#dlqrow .qp').forEach(x=>x.classList.toggle('on',x.dataset.lbl===dlQ));
   syncDlModal();
-};
+}
 function syncDlModal(){
   $('minfo').textContent=`MP4 · H.264 · ${dlQ} · Stereo Audio`;
   document.querySelectorAll('#mdlq .qp').forEach(x=>x.classList.toggle('on',x.dataset.lbl===dlQ));
@@ -600,10 +608,10 @@ async function scanCameras(){
     st(cams.length+' cámara(s) detectada(s) · Elige tu avatar y graba','ok');
   }catch(e){ st('Permite acceso a la cámara','err') }
 }
-window.camChange=()=>{ if(camOn){ stopCam().then(startCam) } };
+function camChange() { if(camOn){ stopCam().then(startCam) } }
 
 /* ── CAMERA ON/OFF ───────────────────────── */
-window.toggleCam=async()=>{ camOn ? await stopCam() : await startCam() };
+async function toggleCam() { camOn ? await stopCam() : await startCam() }
 
 async function startCam(){
   st('Iniciando cámara…','info'); spinOn(true);
@@ -650,6 +658,9 @@ async function stopCam(){
 async function connectAI(){
   try{
     adot.className='dot'; albl.textContent='AI…'; spinOn(true);
+    albl.textContent='AI...';
+    spin.classList.add('go');
+    const { createDecartClient, models } = await import('https://esm.sh/@decartai/sdk@latest');
     const client=createDecartClient({apiKey:API_KEY});
     const model=models.realtime('lucy_2_rt');
 
@@ -695,7 +706,7 @@ async function disconnectAI(){
 }
 
 /* ── RECORDING ───────────────────────────── */
-window.toggleRec=async()=>{ recOn ? await stopRec() : await startRec() };
+async function toggleRec() { recOn ? await stopRec() : await startRec() }
 
 async function startRec(){
   const src=aiStream||localStream;
@@ -749,7 +760,7 @@ function finalize(){
 }
 
 /* ── DOWNLOAD ────────────────────────────── */
-window.doDownload=function(){
+function doDownload() {
   if(!recBlob){ st('Sin grabación','err'); return; }
   const ext=recBlob.type.includes('mp4')?'mp4':'webm';
   const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
@@ -758,10 +769,10 @@ window.doDownload=function(){
   const a=document.createElement('a'); a.href=url; a.download=fn; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
   st('⬇ Descargando '+fn,'ok'); toast('Descargando '+fn); closeDl();
-};
+}
 
 /* ── SAVE TO CLOUD ───────────────────────── */
-window.saveToCloud=async function(){
+async function saveToCloud() {
   if(!recBlob){ st('Sin grabación','err'); return; }
   if(!currentUser){
     toast('🔐 Inicia sesión para guardar en la nube');
@@ -789,7 +800,7 @@ window.saveToCloud=async function(){
     st('Error guardando: '+e.message,'err');
     toast('Error: '+e.message);
   }
-};
+}
 
 /* ── HELPERS ─────────────────────────────── */
 function updTimer(s){ timerH.textContent=fmtTime(s); }

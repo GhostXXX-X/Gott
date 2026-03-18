@@ -6,8 +6,8 @@ import { createClient } from '@supabase/supabase-js';
 // These are PUBLIC anon keys — safe to expose in frontend
 // Replace with your actual Supabase project URL and anon key
 // Environment variables for production build
-const SUPABASE_URL = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_URL) || import.meta.env.VITE_SUPABASE_URL || 'https://YOUR_PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_ANON_KEY) || import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_ANON_KEY';
+const SUPABASE_URL = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_URL) || import.meta.env.VITE_SUPABASE_URL || 'https://jvgnfizwjnwszrsjpiwg.supabase.co';
+const SUPABASE_ANON_KEY = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_ANON_KEY) || import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp2Z25maXp3am53c3pyc2pwaXdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2NzI0NzMsImV4cCI6MjA4ODI0ODQ3M30.Ro_rptmxPMxsfqJrR6zdDhAO-ICV-lkx__b_tHmubLE';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {

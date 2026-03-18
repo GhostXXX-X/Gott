@@ -60,7 +60,7 @@ html, body {
   gap: 20px;
   background: radial-gradient(ellipse 80% 60% at 50% 50%,
     #12100a 0%, #05050a 100%);
-  z-index: 2;
+  z-index: 90;
 }
 .idle-logo {
   font-family: var(--ff-d);
