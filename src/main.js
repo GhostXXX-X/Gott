@@ -4,11 +4,16 @@
 // ═══════════════════════════════════════════
 
 import { createDecartClient, models } from 'https://esm.sh/@decartai/sdk@latest';
-import {
-  supabase, signIn, signUp, sendMagicLink, signOut, getUser,
+// ── SUPABASE CONFIG ──
+const SUPABASE_URL = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_URL) || import.meta.env.VITE_SUPABASE_URL || 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_ANON_KEY) || import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_ANON_KEY';
+
+import { 
+  signIn, signUp, sendMagicLink, signOut, getUser,
   onAuthChange, saveRecording, getMyRecordings, deleteRecording,
   logAvatarUse, getUserStats
 } from './supabase.js';
+
 
 /* ── CONFIG ─────────────────────────────── */
 const API_KEY  = 'chetustra_eHtjercQpcPNBenqWaCgxxZElkOXBcmBfasUYTJfQjEBfrpxNcQbiNWXMqwXMrBl';
@@ -116,6 +121,41 @@ $('dl-modal').addEventListener('click', e => { if(e.target===$('dl-modal')) clos
 $('drawer-overlay2').addEventListener('click', closeSettings);
 $('auth-modal').addEventListener('click', e => { if(e.target===$('auth-modal')) closeAuth(); });
 $('gallery-modal').addEventListener('click', e => { if(e.target===$('gallery-modal')) closeGallery(); });
+
+// Attach to window for HTML onclick access
+window.openAuth = openAuth;
+window.closeAuth = closeAuth;
+window.guestMode = guestMode;
+window.authSwitch = authSwitch;
+window.doLogin = doLogin;
+window.doSignup = doSignup;
+window.doMagicLink = doMagicLink;
+window.doSignOut = doSignOut;
+window.openProfile = openProfile;
+window.closeProfile = closeProfile;
+window.openGallery = openGallery;
+window.closeGallery = closeGallery;
+window.delGalleryItem = delGalleryItem;
+window.openAvatarDrawer = openAvatarDrawer;
+window.closeAvatarDrawer = closeAvatarDrawer;
+window.openSettings = openSettings;
+window.closeSettings = closeSettings;
+window.openDl = openDl;
+window.closeDl = closeDl;
+window.toggleCam = toggleCam;
+window.toggleRec = toggleRec;
+window.doDownload = doDownload;
+window.saveToCloud = saveToCloud;
+window.toggleRatio = toggleRatio;
+window.setRatio = setRatio;
+window.setCap = setCap;
+window.setMaxDur = setMaxDur;
+window.setDl = setDl;
+window.setDlM = setDlM;
+window.applyUploadPrompt = applyUploadPrompt;
+window.dTab = dTab;
+window.camChange = camChange;
+window.handleFiles = handleFiles;
 
 /* ── AUTH INIT ───────────────────────────── */
 async function initAuth() {
