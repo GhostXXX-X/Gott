@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate Icons</title></head>
+<body>
+<canvas id="c192" width="192" height="192"></canvas>
+<canvas id="c512" width="512" height="512"></canvas>
+<script>
+function makeIcon(sz, canvasId) {
+  const c = document.getElementById(canvasId);
+  c.width = c.height = sz;
+  const x = c.getContext('2d');
+  // Background gradient
+  const g = x.createLinearGradient(0, 0, sz, sz);
+  g.addColorStop(0, '#0a0a14');
+  g.addColorStop(1, '#1a1828');
+  x.fillStyle = g;
+  x.fillRect(0, 0, sz, sz);
+  // Outer ring
+  x.strokeStyle = 'rgba(212,168,67,0.3)';
+  x.lineWidth = sz * 0.015;
+  x.beginPath();
+  x.arc(sz/2, sz/2, sz*0.44, 0, Math.PI*2);
+  x.stroke();
+  // Gold letter L
+  x.fillStyle = '#d4a843';
+  x.font = `bold ${sz*0.52}px 'Georgia', serif`;
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('L', sz/2, sz*0.52);
+  // Small dot
+  x.fillStyle = '#d4a843';
+  x.beginPath();
+  x.arc(sz*0.68, sz*0.32, sz*0.04, 0, Math.PI*2);
+  x.fill();
+  return c.toDataURL('image/png');
+}
+const icon192 = makeIcon(192, 'c192');
+const icon512 = makeIcon(512, 'c512');
+// Download both
+[{url:icon192,name:'icon-192.png'},{url:icon512,name:'icon-512.png'}].forEach(({url,name})=>{
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+});
+</script>
+</body>
+</html>

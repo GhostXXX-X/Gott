@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#05050a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Lucy Studio"/>
+<meta name="description" content="Lucy Studio — AI Video Agent powered by Decart. Transforma tu apariencia en tiempo real con inteligencia artificial."/>
+<title>LUCY STUDIO — AI Video Agent</title>
+<link rel="icon" type="image/png" href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/src/style.css"/>
+</head>
+<body>
+
+<!-- ═══ MAIN STAGE ═══ -->
+<div id="stage" class="r169">
+
+  <!-- IDLE STATE -->
+  <div id="idle">
+    <div class="idle-ring"><div class="idle-icon">🎬</div></div>
+    <div class="idle-logo">LUCY STUDIO</div>
+    <div class="idle-sub">AI Video Agent · Powered by Decart</div>
+    <div class="idle-actions">
+      <button id="btn-signin" class="idle-btn gold" onclick="openAuth()">
+        <span>🔐</span> Iniciar Sesión
+      </button>
+      <button class="idle-btn" onclick="guestMode()">
+        <span>👻</span> Modo Invitado
+      </button>
+    </div>
+  </div>
+
+  <!-- VIDEO OUTPUT (single window) -->
+  <video id="video-el" autoplay muted playsinline></video>
+
+  <!-- TOP HUD -->
+  <div id="hud-top">
+    <div class="hud-logo">LUCY<small>STUDIO</small></div>
+    <div class="hud-center">
+      <div id="rec-badge">REC</div>
+      <div id="timer-hud">4:00</div>
+      <div class="spin" id="spin"></div>
+    </div>
+    <div class="hud-right">
+      <span class="dot" id="cdot"></span>
+      <span class="hud-lbl" id="clbl">CAM</span>
+      <span class="dot" id="adot" style="margin-left:6px"></span>
+      <span class="hud-lbl" id="albl">AI</span>
+      <button class="hud-user-btn" id="btn-profile" onclick="openProfile()" title="Perfil">
+        <span id="profile-emoji">👤</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- AVATAR ON-VIDEO BADGE -->
+  <div id="ava-on-video">
+    <div class="ava-thumb" id="ava-thumb-el"><span>🎭</span></div>
+    <span class="ava-name" id="ava-name-el">Sin avatar</span>
+  </div>
+
+  <!-- STATUS MESSAGE -->
+  <div id="status-msg">Activa la cámara · escribe un avatar · graba</div>
+
+  <!-- BOTTOM CONTROLS -->
+  <div id="controls">
+
+    <!-- Progress -->
+    <div id="prog-wrap">
+      <span class="prog-time">0:00</span>
+      <div id="prog-bg"><div id="prog-fill"></div></div>
+      <span class="prog-time" id="prog-rem">4:00</span>
+    </div>
+
+    <!-- Prompt bar -->
+    <div id="prompt-row">
+      <input id="prompt-input" type="text"
+        placeholder="Escribe un avatar: anime, cartoon, astronauta, Shrek…"/>
+      <button class="prompt-send" id="btn-send-prompt" title="Aplicar">↑</button>
+    </div>
+
+    <!-- Action row -->
+    <div id="action-row">
+      <div class="act-left">
+        <button id="btn-cam" onclick="toggleCam()">
+          <span class="dot" id="cam-dot-sm"></span>
+          <span>Cámara</span>
+        </button>
+        <button class="ic-btn ic-btn-sm" onclick="openSettings()" title="Ajustes">⚙</button>
+        <button class="ic-btn ic-btn-sm" onclick="openAvatarDrawer()" title="Galería avatares">🎭</button>
+      </div>
+      <div class="act-center">
+        <button id="btn-rec" onclick="toggleRec()" disabled title="Grabar">
+          <div class="rec-inner"></div>
+        </button>
+      </div>
+      <div class="act-right">
+        <button class="ic-btn ic-btn-sm" id="btn-dl" onclick="openDl()" disabled title="Descargar">⬇</button>
+        <button class="ic-btn ic-btn-sm" onclick="toggleRatio()" title="Cambiar ratio" id="btn-ratio">⬜</button>
+        <button class="ic-btn ic-btn-sm" id="btn-gallery" onclick="openGallery()" title="Mis grabaciones">📂</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #stage -->
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div id="auth-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">🎬 LUCY STUDIO</div>
+    <div class="auth-sub">Inicia sesión para guardar tus grabaciones en la nube</div>
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-login" onclick="authSwitch('login')">Entrar</button>
+      <button class="auth-tab" id="tab-signup" onclick="authSwitch('signup')">Registrarse</button>
+    </div>
+    <div id="auth-login" class="auth-form on">
+      <input type="email" id="login-email" placeholder="Email" autocomplete="email"/>
+      <input type="password" id="login-pass" placeholder="Contraseña" autocomplete="current-password"/>
+      <button class="apply-btn" onclick="doLogin()">🔐 Entrar</button>
+      <div id="auth-err" class="auth-msg err"></div>
+    </div>
+    <div id="auth-signup" class="auth-form">
+      <input type="text" id="su-name" placeholder="Tu nombre"/>
+      <input type="email" id="su-email" placeholder="Email" autocomplete="email"/>
+      <input type="password" id="su-pass" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="new-password"/>
+      <button class="apply-btn" onclick="doSignup()">🚀 Crear Cuenta</button>
+      <div id="signup-err" class="auth-msg err"></div>
+    </div>
+    <div class="auth-divider"><span>o continúa con</span></div>
+    <button class="social-btn" onclick="doMagicLink()">✉️ Magic Link (sin contraseña)</button>
+  </div>
+</div>
+
+<!-- ═══ PROFILE DRAWER ═══ -->
+<div id="profile-overlay" onclick="closeProfile()"></div>
+<div id="profile-drawer">
+  <div class="drawer-head">
+    <div class="drawer-title">PERFIL</div>
+    <button class="drawer-close" onclick="closeProfile()">✕</button>
+  </div>
+  <div class="drawer-body" style="gap:16px">
+    <div class="profile-avatar" id="profile-avatar-display">👤</div>
+    <div class="profile-name" id="profile-name-display">Invitado</div>
+    <div class="profile-email" id="profile-email-display">—</div>
+    <div class="profile-stats">
+      <div class="stat-card">
+        <div class="stat-n" id="stat-recordings">0</div>
+        <div class="stat-l">Grabaciones</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-n" id="stat-avatars">0</div>
+        <div class="stat-l">Avatares Usados</div>
+      </div>
+    </div>
+    <button class="apply-btn" onclick="doSignOut()" id="btn-signout" style="display:none">🚪 Cerrar Sesión</button>
+    <button class="apply-btn" onclick="openAuth()" id="btn-login-cta" style="background:rgba(255,255,255,0.1);color:var(--txt)">🔐 Iniciar Sesión</button>
+  </div>
+</div>
+
+<!-- ═══ AVATAR DRAWER ═══ -->
+<div id="drawer-overlay" onclick="closeAvatarDrawer()"></div>
+<div id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-title">AVATARES</div>
+    <button class="drawer-close" onclick="closeAvatarDrawer()">✕</button>
+  </div>
+  <div class="dtabs">
+    <button class="dtab on" onclick="dTab('cartoon',this)">🎨 Cartoon</button>
+    <button class="dtab"    onclick="dTab('anime',this)">⛩ Anime</button>
+    <button class="dtab"    onclick="dTab('personas',this)">🧑 Personas</button>
+    <button class="dtab"    onclick="dTab('upload',this)">📤 Subir</button>
+  </div>
+  <div class="drawer-body">
+
+    <!-- CARTOON -->
+    <div class="dpanel on" id="dp-cartoon">
+      <div class="ava-grid" id="ag-cartoon"></div>
+    </div>
+
+    <!-- ANIME -->
+    <div class="dpanel" id="dp-anime">
+      <div class="ava-grid" id="ag-anime"></div>
+    </div>
+
+    <!-- PERSONAS -->
+    <div class="dpanel" id="dp-personas">
+      <div class="ava-grid" id="ag-personas"></div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="dpanel" id="dp-upload">
+      <div id="upload-zone">
+        <input type="file" id="file-input" accept="image/*" multiple/>
+        <span class="uz-icon">📁</span>
+        <span class="uz-t">SUBE TU AVATAR</span>
+        <span class="uz-s">PNG · JPG · WEBP — arrastra o toca</span>
+      </div>
+      <div id="up-prevs"></div>
+      <div>
+        <div class="flbl">Describe tu imagen subida (opcional)</div>
+        <textarea id="up-desc" rows="2"
+          placeholder="Ej: personaje con sombrero rojo y ojos grandes…"></textarea>
+      </div>
+      <button class="apply-btn" onclick="applyUploadPrompt()">⚡ Aplicar Imagen</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ SETTINGS SHEET ═══ -->
+<div id="drawer-overlay2" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(4px);z-index:100;display:none"
+  onclick="closeSettings()"></div>
+
+<div id="settings-drawer">
+  <div class="sdhandle"></div>
+
+  <div>
+    <div class="ssec">Cámara</div>
+    <select id="camsel" onchange="camChange()">
+      <option value="">— Detectando cámaras… —</option>
+    </select>
+  </div>
+
+  <div>
+    <div class="ssec">Formato</div>
+    <div class="tog">
+      <button class="tog-btn on" id="tbtn-169" onclick="setRatio('169',this)">16 : 9</button>
+      <button class="tog-btn"    id="tbtn-916" onclick="setRatio('916',this)">9 : 16</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="ssec">Resolución de Captura</div>
+    <div class="qrow" id="cqrow">
+      <div class="qp on" data-w="1920" data-h="1080" onclick="setCap(this)">1080p</div>
+      <div class="qp" data-w="2560" data-h="1440" onclick="setCap(this)">2K</div>
+      <div class="qp" data-w="3840" data-h="2160" onclick="setCap(this)">4K</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ssec">Calidad de Descarga</div>
+    <div class="qrow" id="dlqrow">
+      <div class="qp on" data-lbl="1080p" onclick="setDl(this)">1080p</div>
+      <div class="qp" data-lbl="2K"    onclick="setDl(this)">2K</div>
+      <div class="qp" data-lbl="4K"    onclick="setDl(this)">4K</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ssec">Fondo / Entorno</div>
+    <input type="text" id="bg-input"
+      placeholder="Ej: playa tropical, ciudad neón, espacio… (vacío = estudio)"/>
+  </div>
+
+  <div>
+    <div class="ssec">Duración Máxima</div>
+    <div class="qrow" id="durrow">
+      <div class="qp on" data-s="240" onclick="setMaxDur(this)">4 min</div>
+      <div class="qp" data-s="480" onclick="setMaxDur(this)">8 min</div>
+      <div class="qp" data-s="600" onclick="setMaxDur(this)">10 min</div>
+    </div>
+  </div>
+
+  <button class="apply-btn" onclick="closeSettings()">✓ Cerrar Ajustes</button>
+</div>
+
+<!-- ═══ DOWNLOAD MODAL ═══ -->
+<div id="dl-modal">
+  <div class="mbox">
+    <div class="mtitle">DESCARGAR</div>
+    <div class="msub">Grabación completada · Elige calidad</div>
+    <div class="qrow" id="mdlq">
+      <div class="qp on" data-lbl="1080p" onclick="setDlM(this)">1080p</div>
+      <div class="qp" data-lbl="2K"    onclick="setDlM(this)">2K</div>
+      <div class="qp" data-lbl="4K"    onclick="setDlM(this)">4K</div>
+    </div>
+    <div class="minfo" id="minfo">MP4 · H.264 · 1080p · Stereo</div>
+    <div class="minfo" id="msize">—</div>
+    <div class="mrow">
+      <button class="apply-btn" style="flex:1" onclick="doDownload()">⬇ DESCARGAR MP4</button>
+      <button class="apply-btn" style="flex:1;background:rgba(34,221,102,0.2);color:var(--grn);border:1px solid var(--grn)" onclick="saveToCloud()">☁ Guardar en Nube</button>
+    </div>
+    <div class="mrow">
+      <button class="ic-btn" style="flex:1" onclick="closeDl()">✕ Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GALLERY MODAL ═══ -->
+<div id="gallery-modal">
+  <div class="mbox" style="width:520px;max-width:96vw;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="mtitle">MIS GRABACIONES</div>
+      <button class="drawer-close" onclick="closeGallery()">✕</button>
+    </div>
+    <div class="msub">Grabaciones guardadas en la nube</div>
+    <div id="gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px"></div>
+    <div id="gallery-empty" style="text-align:center;padding:30px;color:var(--txt2);font-family:var(--ff-m);font-size:11px;letter-spacing:2px">
+      📂 Sin grabaciones aún<br/>Graba y guarda en la nube para verlas aquí
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══ SCRIPT ═══ -->
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
